@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>乗り換えダッシュ計算機🏃‍♂️💨</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f7ca18; /* 踏切注意っぽい黄色 */
+            color: #111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            border: 4px solid #111;
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            border-bottom: 4px dashed #111;
+            padding-bottom: 10px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        input[type="time"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.2rem;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #111;
+            color: #f7ca18;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+        button:hover {
+            background-color: #333;
+            transform: scale(1.02);
+        }
+        #result {
+            margin-top: 25px;
+            display: none;
+            text-align: left;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #f7ca18;
+        }
+        .normal-result { font-size: 1.1rem; margin-bottom: 10px; }
+        .dash-result { font-size: 1.3rem; font-weight: bold; color: #d32f2f; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>乗り換えダッシュ計算機 🏃‍♂️💨</h1>
+    
+    <div class="input-group">
+        <label>🚃 現在の電車の「到着時刻」</label>
+        <input type="time" id="arrivalTime" required>
+    </div>
+
+    <div class="input-group">
+        <label>🚶‍♂️ 通常の「乗り換え時間（分）」</label>
+        <input type="number" id="transferTime" placeholder="例: 6" min="1" required>
+    </div>
+
+    <button onclick="calculateTime()">計算する！</button>
+
+    <div id="result">
+        <div class="normal-result" id="normalOutput"></div>
+        <div class="dash-result" id="dashOutput"></div>
+    </div>
+</div>
+
+<script>
+    function calculateTime() {
+        const arrivalInput = document.getElementById('arrivalTime').value;
+        const transferInput = parseInt(document.getElementById('transferTime').value);
+
+        if (!arrivalInput || isNaN(transferInput)) {
+            alert("時刻と乗り換え分数を正しく入力してください！");
+            return;
+        }
+
+        // 時間と分を分割
+        let [hours, minutes] = arrivalInput.split(':').map(Number);
+
+        // 通常の計算
+        let normalTotalMinutes = minutes + transferInput;
+        let normalH = hours + Math.floor(normalTotalMinutes / 60);
+        let normalM = normalTotalMinutes % 60;
+        
+        // ダッシュの計算（時間を半分にして切り上げ）
+        let dashTransfer = Math.ceil(transferInput / 2);
+        let dashTotalMinutes = minutes + dashTransfer;
+        let dashH = hours + Math.floor(dashTotalMinutes / 60);
+        let dashM = dashTotalMinutes % 60;
+
+        const formatTime = (h, m) => {
+            return `${String(h % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        };
+
+        const normalTimeStr = formatTime(normalH, normalM);
+        const dashTimeStr = formatTime(dashH, dashM);
+
+        // 結果の表示
+        document.getElementById('normalOutput').innerHTML = `🚶‍♂️ 普通に歩くと：<br><b>${normalTimeStr}</b> 以降の電車に乗れます`;
+        document.getElementById('dashOutput').innerHTML = `🏃‍♂️💨 猛ダッシュすれば：<br><b>${dashTimeStr}</b> の電車に間に合うかも！`;
+        
+        document.getElementById('result').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
